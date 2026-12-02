@@ -80,7 +80,12 @@ class GenerateCvService extends NavConnection
                 ->get(['id', 'crf_no', 'cheque_amount', 'payee'])
                 ->keyBy(fn($crf) => CrfHelper::normalizeDocNo($crf->crf_no));
 
-            $headerQuery->chunkById(500, function ($chunk) use (&$start, &$duplicates, $total, $tableName, $tableId, $checkPaymentQuery, $buId, $buName, $key, $crfs) {
+            // $baLookup = BusinessUnit::findOrFail($buId)
+            //     ->bankAccounts()
+            //     ->pluck('id', 'code');
+            $baLookup = null;
+                
+            $headerQuery->chunkById(500, function ($chunk) use (&$start, &$duplicates, $total, $tableName, $tableId, $checkPaymentQuery, $buId, $buName, $key, $crfs, $baLookup) {
 
                 DB::beginTransaction();
                 try {
@@ -151,14 +156,10 @@ class GenerateCvService extends NavConnection
                         ->get()
                         ->keyBy('CV No_');
 
-                    $baLookup = BusinessUnit::findOrFail($buId)
-                        ->bankAccounts()
-                        ->pluck('id', 'code');
-
                     $merged = $newHeaders->map(function ($header) use ($baLookup, $otherField, $tableId, $buId, $now, $crfs) {
                         $payment = $otherField->get($header['cv_no']);
 
-                        $baId = $baLookup->get($payment?->{'Bank Account No_'});
+                        // $baId = $baLookup->get($payment?->{'Bank Account No_'});
 
                         $crf = $crfs->get(CrfHelper::normalizeDocNo($header['cv_no']));
 
@@ -182,7 +183,7 @@ class GenerateCvService extends NavConnection
 
                             'cheque_number' => $payment?->{'Check Number'},
                             'cheque_amount' => $payment?->{'Check Amount'},
-                            'bank_account_id' => $baId,
+                            // 'bank_account_id' => $baId,
                             'bank_account_no' => $payment?->{'Bank Account No_'},
                             'bank' => $payment?->{'Bank Name'},
                             'row_version' => $payment?->{'timestamp'},
