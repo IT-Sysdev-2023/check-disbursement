@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class BusinessUnit extends Model
 {
@@ -14,7 +15,7 @@ class BusinessUnit extends Model
             ->when($company !== 'all', fn($q) => $q->whereHas(
                 'company',
                 fn($q) =>
-                $q->where('id', $company)
+                    $q->where('id', $company)
             ))
             ->orderBy('name')
             ->pluck('name', 'id')
@@ -34,5 +35,13 @@ class BusinessUnit extends Model
     public function navDatabase()
     {
         return $this->hasOne(NavDatabase::class);
+    }
+
+    public function bankAccounts(): BelongsToMany
+    {
+        return $this->belongsToMany(
+            BankAccount::class,
+            'bank_account_business_units'
+        );
     }
 }

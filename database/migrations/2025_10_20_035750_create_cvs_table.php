@@ -24,6 +24,7 @@ return new class extends Migration {
             $table->string('payee');
             $table->string('cv_no');
             $table->date('cv_date')->nullable();
+            $table->foreignId('bank_account_id')->nullable()->constrained()->cascadeOnUpdate()->cascadeOnDelete();
             $table->string('bank_account_no');
             $table->string('bank');
             $table->string('remarks');

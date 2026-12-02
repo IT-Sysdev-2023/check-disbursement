@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Enums\ProgressStatus;
 use App\Events\CvProgress;
 use App\Helpers\CrfHelper;
+use App\Models\BusinessUnit;
 use App\Models\Crf;
 use App\Models\Cv;
 use App\Models\NavHeaderTable;
@@ -150,8 +151,14 @@ class GenerateCvService extends NavConnection
                         ->get()
                         ->keyBy('CV No_');
 
-                    $merged = $newHeaders->map(function ($header) use ($otherField, $tableId, $buId, $now, $crfs) {
+                    $baLookup = BusinessUnit::findOrFail($buId)
+                        ->bankAccounts()
+                        ->pluck('id', 'code');
+
+                    $merged = $newHeaders->map(function ($header) use ($baLookup, $otherField, $tableId, $buId, $now, $crfs) {
                         $payment = $otherField->get($header['cv_no']);
+
+                        $baId = $baLookup->get($payment?->{'Bank Account No_'});
 
                         $crf = $crfs->get(CrfHelper::normalizeDocNo($header['cv_no']));
 
@@ -175,6 +182,7 @@ class GenerateCvService extends NavConnection
 
                             'cheque_number' => $payment?->{'Check Number'},
                             'cheque_amount' => $payment?->{'Check Amount'},
+                            'bank_account_id' => $baId,
                             'bank_account_no' => $payment?->{'Bank Account No_'},
                             'bank' => $payment?->{'Bank Name'},
                             'row_version' => $payment?->{'timestamp'},

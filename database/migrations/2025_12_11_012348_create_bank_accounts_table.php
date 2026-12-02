@@ -12,13 +12,16 @@ return new class extends Migration {
     {
         Schema::create('bank_accounts', function (Blueprint $table) {
             $table->id();
-            $table->string('account_no');
-            $table->string('name')->index();
             $table->foreignId('bank_id')->constrained()->cascadeOnUpdate()->cascadeOnDelete();
+            // $table->foreignId('business_unit_id')->constrained()->cascadeOnUpdate()->cascadeOnDelete();
+            $table->string('code');
+            $table->string('name')->index();
+            $table->string('address');
+            $table->string('account_no');
             $table->boolean('is_active')->default(true);
             $table->timestamps();
 
-            $table->unique(['account_no', 'bank_id']);
+            // $table->unique(['account_no', 'bank_id']);
 
         });
     }
