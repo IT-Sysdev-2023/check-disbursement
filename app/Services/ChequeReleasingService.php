@@ -88,26 +88,19 @@ class ChequeReleasingService
 
     private static function banks()
     {
-        return Cv::select('bank')
-            ->distinct()
-            ->orderBy('bank')
-            ->pluck('bank')
-            ->filter()
-            ->map(fn($bank, $index) => ['value' => $index, 'label' => $bank])
-            ->values()
-        ;
+        return Bank::select('name as label', 'id as value')
+            ->orderBy('name')->get();
     }
 
     private static function bankAccounts($bank)
     {
-        return Cv::select('bank_account_no')
-            ->where('bank', $bank)
-            ->distinct()
-            ->orderBy('bank_account_no')
-            ->pluck('bank_account_no')
-            ->filter()
-            ->map(fn($bankAccount, $index) => ['value' => $index, 'label' => $bankAccount])
-            ->values();
+        return BankAccount::select(
+            'id as value',
+            DB::raw("CONCAT(name, CASE WHEN account_no IS NOT NULL AND account_no != '' THEN CONCAT(' (', account_no, ')') ELSE '' END) as label")
+        )
+            ->where('bank_id', $bank)
+            ->orderBy('account_no')
+            ->get();
     }
 
     // private static function banks()
@@ -125,7 +118,6 @@ class ChequeReleasingService
 
     public function chequeRegistrationStore(Request $request)
     {
-
         $validated = $request->validate([
             'min' => ['required', 'numeric', 'min:0'],
             'max' => [
@@ -135,8 +127,8 @@ class ChequeReleasingService
                 'lte:' . ($request->input('min') + 99),
             ],
             // 'max' => ['required', 'numeric', 'min:0', 'gte:min'],
-            'bank' => ['required'],
-            'bank_account' => ['required'],
+            // 'bank' => ['required', 'integer'],
+            'bank_account' => ['required', 'integer'],
         ]);
 
         $userId = $request->user()->id;
@@ -144,10 +136,10 @@ class ChequeReleasingService
         return DB::transaction(function () use ($validated, $userId) {
 
             $overlaps = ChequeRegister::where(
-                'bank_account',
+                'bank_account_id',
                 $validated['bank_account']
             )
-                ->where('bank', $validated['bank'])
+                // ->where('bank', $validated['bank'])
                 ->whereRaw('CAST(cheque_from AS UNSIGNED) <= ?', [$validated['max']])
                 ->whereRaw('CAST(cheque_to AS UNSIGNED) >= ?', [$validated['min']])
                 ->exists();
@@ -160,8 +152,8 @@ class ChequeReleasingService
             }
 
             ChequeRegister::create([
-                'bank' => $validated['bank'],
-                'bank_account' => $validated['bank_account'],
+                // 'bank' => $validated['bank'],
+                'bank_account_id' => $validated['bank_account'],
                 'cheque_from' => $validated['min'],
                 'cheque_to' => $validated['max'],
                 'caused_by' => $userId,

@@ -12,8 +12,9 @@ return new class extends Migration {
     {
         Schema::create('cheque_registers', function (Blueprint $table) {
             $table->id();
-            $table->string('bank');
-            $table->string('bank_account');
+            $table->foreignId('bank_account_id')
+                ->constrained()
+                ->cascadeOnDelete();
             $table->string('cheque_from');
             $table->string('cheque_to');
             $table->unsignedBigInteger('caused_by')->constrained('users')->cascadeOnUpdate()->cascadeOnDelete();

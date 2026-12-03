@@ -16,4 +16,8 @@ class ChequeRegister extends Model
     {
         return $this->hasMany(ChequeRangeCancelled::class);
     }
+    public function bankAccount()
+    {
+        return $this->belongsTo(BankAccount::class);
+    }
 }
