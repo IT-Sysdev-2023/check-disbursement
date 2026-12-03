@@ -68,7 +68,7 @@ export default function CrfDetails({ details }: { details: Crf }) {
                     <Paper sx={{ px: 2, py: 1 }}>
                         <Typography variant="overline">Check No</Typography>
                         <Typography variant="body1" sx={{ mb: 1 }}>
-                            {details.checkNumber}
+                            {details.chequeNumber}
                         </Typography>
                     </Paper>
                 </Grid>

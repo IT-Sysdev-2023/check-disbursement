@@ -26,7 +26,18 @@ class Cv extends Model
         ];
 
     }
-
+    protected function bank(): Attribute
+    {
+        return new Attribute(
+            get: fn() => $this->bankAccount?->bank?->name,
+        );
+    }
+    protected function bankAccountNo(): Attribute
+    {
+        return new Attribute(
+            get: fn() => $this->bankAccount?->account_no,
+        );
+    }
     // protected function chequeNumber(): Attribute
     // {
     //     return new Attribute(
@@ -188,5 +199,9 @@ class Cv extends Model
     public function borrowedCheque()
     {
         return $this->morphOne(BorrowedCheque::class, 'checkable');
+    }
+    public function bankAccount()
+    {
+        return $this->belongsTo(BankAccount::class);
     }
 }

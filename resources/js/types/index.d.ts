@@ -299,7 +299,7 @@ export interface Crf {
     amount: number;
     bank: string;
     checkDate?: string;
-    checkNumber: number;
+    chequeNumber: number;
     preparedBy: string;
     created_at: string;
     updated_at: string;

@@ -118,8 +118,8 @@ export default function TableView({
     const actionHandlers: Record<string, ActionHandler> = {
         details: (record) => {
             if (!record) return;
-            if (record.type === 'cv') router.visit(details(record.sourceId));
-            else router.visit(detailsCrf(record.sourceId));
+            if (record.type === 'cv') router.get(details(record.sourceId));
+            else router.get(detailsCrf(record.sourceId));
         },
         tag: async (record) => {
             setChequeData(record || null);
